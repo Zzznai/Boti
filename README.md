@@ -213,11 +213,11 @@ $$
 **RMS normalization.** Each block normalizes the size of its input before attention and again before its feed-forward network. The learned scale is $\gamma$ and $d=1024$.
 
 $$
-\operatorname{RMSNorm}(h)=\gamma\odot
+\mathrm{RMSNorm}(h)=\gamma\odot
 \frac{h}{\sqrt{\frac{1}{d}\sum_{j=1}^d h_j^2+10^{-5}}}
 $$
 
-**Attention.** Let $U=\operatorname{RMSNorm}(H)$ for the current sequence of hidden states. Three projections form queries, keys and values.
+**Attention.** Let $U=\mathrm{RMSNorm}(H)$ for the current sequence of hidden states. Three projections form queries, keys and values.
 
 $$
 Q=UW_Q,\qquad K=UW_K,\qquad V=UW_V
@@ -233,31 +233,31 @@ $$
 Each attention head compares rotated queries and keys. The causal mask $M$ is zero for visible positions and $-\infty$ for future positions. Dividing by $\sqrt{64}=8$ scales the scores.
 
 $$
-A=\operatorname{softmax}\left(\frac{Q'K'^{\mathsf T}}{8}+M\right)V
+A=\mathrm{softmax}\left(\frac{Q'K'^{\mathsf T}}{8}+M\right)V
 $$
 
 Four query heads share each key/value head. After joining all 16 head outputs, Boti adds the result back to the original input.
 
 $$
-H'=H+\operatorname{Concat}(A_1,\ldots,A_{16})W_O
+H'=H+\mathrm{Concat}(A_1,\ldots,A_{16})W_O
 $$
 
 **SwiGLU.** The next part of the block computes a gate and a value. The symbol $\odot$ means element-by-element multiplication.
 
 $$
-U'=\operatorname{RMSNorm}(H'),\qquad
-\operatorname{SiLU}(x)=\frac{x}{1+e^{-x}}
+U'=\mathrm{RMSNorm}(H'),\qquad
+\mathrm{SiLU}(x)=\frac{x}{1+e^{-x}}
 $$
 
 $$
 H_{\mathrm{next}}=H'+
-\left[\operatorname{SiLU}(U'W_g)\odot(U'W_v)\right]W_d
+\left[\mathrm{SiLU}(U'W_g)\odot(U'W_v)\right]W_d
 $$
 
 Boti repeats the block 24 times. The final normalized state uses the same embedding table to score all possible next tokens.
 
 $$
-z=\operatorname{RMSNorm}(h^{(24)})E^{\mathsf T},
+z=\mathrm{RMSNorm}(h^{(24)})E^{\mathsf T},
 \qquad p_j=\frac{\exp(z_j)}{\sum_k\exp(z_k)}
 $$
 
