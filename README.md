@@ -333,9 +333,13 @@ $$
 For question $q_i$ and answer $a_i$ containing $n_i$ target tokens, define the answer log-likelihood and mean error as
 
 $$
-\ell_\theta(a_i\mid q_i)=\sum_{t=1}^{n_i}
-\ln p_\theta(a_{i,t}\mid q_i,a_{i,<t}),\qquad
-L_i=-\ell_\theta(a_i\mid q_i)/n_i
+\ell_\theta(a_i \mid q_i) = \sum_{t=1}^{n_i} \ln p_\theta(a_{i,t} \mid q_i, a_{i,1:t-1})
+$$
+
+Here $a_{i,1:t-1}$ means all answer tokens before position $t$. Dividing the negative log-likelihood by the answer length gives the mean error per token.
+
+$$
+L_i = -\frac{\ell_\theta(a_i \mid q_i)}{n_i}
 $$
 
 **Supervised fine-tuning.** The question supplies context. The training code scores the answer tokens and ignores prompt and padding positions. Averaging within each answer first keeps a long response from automatically dominating a short one.
